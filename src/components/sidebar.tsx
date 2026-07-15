@@ -14,10 +14,8 @@ import {
   Leaf, 
   Menu, 
   X, 
-  Compass, 
   ChevronLeft, 
-  ChevronRight,
-  TrendingUp
+  ChevronRight
 } from 'lucide-react';
 
 export default function Sidebar() {
@@ -25,8 +23,6 @@ export default function Sidebar() {
   const { selectedStadiumId, setSelectedStadiumId, userRole } = useAppStore();
   const [isOpen, setIsOpen] = useState(false); // Mobile toggle
   const [isCollapsed, setIsCollapsed] = useState(false); // Desktop collapse
-
-  const currentStadium = MOCK_STADIUMS.find(s => s.id === selectedStadiumId) || MOCK_STADIUMS[0];
 
   const navItems = [
     { href: '/chat', label: 'AI Chatbot', icon: MessageSquare },
@@ -96,8 +92,9 @@ export default function Sidebar() {
           <button
             onClick={toggleCollapse}
             className="p-1.5 hover:bg-secondary/80 rounded-lg text-muted-foreground hover:text-foreground transition-colors border border-transparent hover:border-border"
+            aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
-            {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+            {isCollapsed ? <ChevronRight className="h-4 w-4" aria-hidden="true" /> : <ChevronLeft className="h-4 w-4" aria-hidden="true" />}
           </button>
         </div>
 
@@ -106,11 +103,13 @@ export default function Sidebar() {
           {/* Stadium Select */}
           <div className="flex flex-col gap-1.5">
             {!isCollapsed && (
-              <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest px-1">
+              <label htmlFor="stadium-select" className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest px-1">
                 Select Arena
               </label>
             )}
             <select
+              id="stadium-select"
+              aria-label="Select Arena"
               value={selectedStadiumId}
               onChange={(e) => setSelectedStadiumId(e.target.value)}
               className={`w-full bg-[#121A2E]/80 text-foreground text-xs font-semibold py-2.5 px-3 rounded-lg border border-border focus:ring-1 focus:ring-primary focus:outline-none transition-all cursor-pointer ${
@@ -146,7 +145,7 @@ export default function Sidebar() {
                       : 'text-muted-foreground bg-transparent border-transparent hover:bg-secondary/40 hover:text-foreground'
                   } ${isCollapsed ? 'justify-center' : ''}`}
                 >
-                  <Icon className="h-5 w-5 shrink-0" />
+                  <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
                   {!isCollapsed && <span>{item.label}</span>}
                 </Link>
               );

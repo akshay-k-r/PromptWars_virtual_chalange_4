@@ -4,6 +4,7 @@ import "./globals.css";
 import Sidebar from "../components/sidebar";
 import AccessibilityProvider from "../components/accessibility-provider";
 import PwaRegister from "../components/pwa-register";
+import { SessionProvider } from "next-auth/react";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -47,12 +48,14 @@ export default function RootLayout({
     >
       <body className="h-full bg-background text-foreground flex flex-col md:flex-row overflow-hidden">
         <PwaRegister />
-        <AccessibilityProvider>
-          <Sidebar />
-          <main className="flex-1 flex flex-col min-w-0 h-full overflow-y-auto relative">
-            {children}
-          </main>
-        </AccessibilityProvider>
+        <SessionProvider>
+          <AccessibilityProvider>
+            <Sidebar />
+            <main className="flex-1 flex flex-col min-w-0 h-full overflow-y-auto relative">
+              {children}
+            </main>
+          </AccessibilityProvider>
+        </SessionProvider>
       </body>
     </html>
   );

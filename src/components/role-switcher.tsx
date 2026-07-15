@@ -7,7 +7,7 @@ import { Shield, User, Users } from 'lucide-react';
 export default function RoleSwitcher() {
   const { userRole, setUserRole } = useAppStore();
 
-  const roles: { value: UserRole; label: string; icon: any; color: string }[] = [
+  const roles: { value: UserRole; label: string; icon: React.ElementType; color: string }[] = [
     { value: 'fan', label: 'Fan Mode', icon: User, color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30' },
     { value: 'staff', label: 'Staff Hub', icon: Shield, color: 'text-amber-400 bg-amber-500/10 border-amber-500/30' },
     { value: 'volunteer', label: 'Volunteer', icon: Users, color: 'text-blue-400 bg-blue-500/10 border-blue-500/30' },

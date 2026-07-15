@@ -11,9 +11,7 @@ import {
   Bike, 
   Navigation,
   Globe,
-  Award,
-  ChevronRight,
-  TrendingDown
+  Award
 } from 'lucide-react';
 
 export default function SustainabilityPage() {

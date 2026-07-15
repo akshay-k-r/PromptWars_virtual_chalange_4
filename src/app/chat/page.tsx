@@ -6,12 +6,10 @@ import { useAppStore } from '../../lib/store';
 import { MOCK_STADIUMS } from '../../lib/mock-db';
 import VoiceInput from '../../components/voice-input';
 import { 
-  Sparkles, 
   Trash2, 
   Send, 
   Bot, 
   User, 
-  Languages, 
   ArrowRight,
   HelpCircle,
   Clock
@@ -19,13 +17,18 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { AppLanguage } from '../../types';
 
+interface PartialMessage {
+  content?: string;
+  parts?: Array<{ type: string; text?: string; [key: string]: unknown }>;
+}
+
 // Helper to safely extract text content from UIMessage parts in AI SDK v7
-const getMessageText = (message: any): string => {
+const getMessageText = (message: PartialMessage): string => {
   if (message.content) return message.content;
   if (Array.isArray(message.parts)) {
     return message.parts
-      .filter((p: any) => p.type === 'text')
-      .map((p: any) => p.text)
+      .filter((p) => p.type === 'text' && typeof p.text === 'string')
+      .map((p) => p.text as string)
       .join('\n');
   }
   return '';
@@ -211,7 +214,6 @@ export default function ChatPage() {
         ) : (
           messages.map((message) => {
             const isAI = message.role === 'assistant';
-            const isSystem = message.role === 'system';
 
             return (
               <div

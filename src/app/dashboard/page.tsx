@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 import { useAppStore } from '../../lib/store';
 import { MOCK_STADIUMS } from '../../lib/mock-db';
 import { 
@@ -15,6 +17,9 @@ import {
 } from 'lucide-react';
 
 export default function DashboardPage() {
+  const { status: authStatus } = useSession();
+  const router = useRouter();
+
   const { 
     selectedStadiumId, 
     stadiumZones, 
@@ -26,14 +31,35 @@ export default function DashboardPage() {
   const currentStadium = MOCK_STADIUMS.find(s => s.id === selectedStadiumId) || MOCK_STADIUMS[0];
   const activeZones = stadiumZones.filter(z => z.stadium_id === selectedStadiumId);
 
+  // Protected route check
+  useEffect(() => {
+    if (authStatus === 'unauthenticated') {
+      router.push('/login');
+    }
+  }, [authStatus, router]);
+
   // Periodically update densities in dashboard to simulate Supabase Realtime metrics
   useEffect(() => {
+    if (authStatus !== 'authenticated') return;
     const timer = setInterval(() => {
       simulateRealTimeCrowd();
     }, 6000);
 
     return () => clearInterval(timer);
-  }, [simulateRealTimeCrowd]);
+  }, [simulateRealTimeCrowd, authStatus]);
+
+  if (authStatus === 'loading') {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center bg-[#080C14] min-h-[50vh]">
+        <div className="h-8 w-8 rounded-full border-4 border-primary border-t-transparent animate-spin" />
+        <span className="text-sm text-muted-foreground mt-3 animate-pulse">Checking Operator Status...</span>
+      </div>
+    );
+  }
+
+  if (authStatus === 'unauthenticated') {
+    return null; // Will redirect shortly
+  }
 
   // Calculations for stats panels
   const totalZones = activeZones.length;

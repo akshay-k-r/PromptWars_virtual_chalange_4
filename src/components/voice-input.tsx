@@ -3,31 +3,58 @@
 import { useState, useEffect } from 'react';
 import { Mic, MicOff } from 'lucide-react';
 
+interface SpeechRecognitionEvent {
+  results: {
+    [index: number]: {
+      [index: number]: {
+        transcript: string;
+      };
+    };
+  };
+}
+
+interface SpeechRecognitionErrorEvent {
+  error: string;
+}
+
+interface ISpeechRecognition {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onstart: (() => void) | null;
+  onresult: ((event: SpeechRecognitionEvent) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEvent) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
 interface VoiceInputProps {
   onTranscript: (text: string) => void;
 }
 
 export default function VoiceInput({ onTranscript }: VoiceInputProps) {
   const [isListening, setIsListening] = useState(false);
-  const [recognition, setRecognition] = useState<any>(null);
+  const [recognition, setRecognition] = useState<ISpeechRecognition | null>(null);
   const [supported, setSupported] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const SpeechRecognition =
-        (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+        (window as unknown as { SpeechRecognition?: new () => ISpeechRecognition; webkitSpeechRecognition?: new () => ISpeechRecognition }).SpeechRecognition ||
+        (window as unknown as { SpeechRecognition?: new () => ISpeechRecognition; webkitSpeechRecognition?: new () => ISpeechRecognition }).webkitSpeechRecognition;
       
       if (SpeechRecognition) {
         const recog = new SpeechRecognition();
         recog.continuous = false;
         recog.interimResults = false;
-        recog.lang = 'en-US'; // Default language, can adapt in future
+        recog.lang = 'en-US';
 
         recog.onstart = () => {
           setIsListening(true);
         };
 
-        recog.onresult = (event: any) => {
+        recog.onresult = (event: SpeechRecognitionEvent) => {
           const transcript = event.results[0][0].transcript;
           if (transcript) {
             onTranscript(transcript);
@@ -35,7 +62,7 @@ export default function VoiceInput({ onTranscript }: VoiceInputProps) {
           setIsListening(false);
         };
 
-        recog.onerror = (event: any) => {
+        recog.onerror = (event: SpeechRecognitionErrorEvent) => {
           console.error('Speech recognition error:', event.error);
           setIsListening(false);
         };
@@ -44,8 +71,11 @@ export default function VoiceInput({ onTranscript }: VoiceInputProps) {
           setIsListening(false);
         };
 
-        setRecognition(recog);
-        setSupported(true);
+        // Defer state updates to next tick to avoid synchronous cascading renders in React 19
+        setTimeout(() => {
+          setRecognition(recog);
+          setSupported(true);
+        }, 0);
       }
     }
   }, [onTranscript]);
@@ -66,6 +96,7 @@ export default function VoiceInput({ onTranscript }: VoiceInputProps) {
   if (!supported) {
     return (
       <button
+        type="button"
         disabled
         className="p-2 text-muted-foreground/30 bg-secondary/20 rounded-lg cursor-not-allowed"
         title="Voice input not supported in this browser"

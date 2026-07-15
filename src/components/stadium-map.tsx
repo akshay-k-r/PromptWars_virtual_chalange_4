@@ -15,7 +15,7 @@ const DynamicMap = dynamic(() => import('./map-component'), {
 });
 
 interface StadiumMapProps {
-  onRouteCalculated?: (route: any) => void;
+  onRouteCalculated?: (route: unknown) => void;
 }
 
 export default function StadiumMap({ onRouteCalculated }: StadiumMapProps) {

@@ -1,14 +1,22 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useAppStore } from '../lib/store';
 import { MOCK_STADIUMS, getSimulatedRoute } from '../lib/mock-db';
 import { StadiumZone } from '../types';
 
+interface CalculatedRoute {
+  points: [number, number][];
+  estimatedTime: number;
+  pathDescription: string;
+  warnings: string[];
+  wheelchairPreferred: boolean;
+}
+
 interface MapComponentProps {
-  onRouteCalculated?: (route: any) => void;
+  onRouteCalculated?: (route: CalculatedRoute) => void;
 }
 
 export default function MapComponent({ onRouteCalculated }: MapComponentProps) {
@@ -76,7 +84,7 @@ export default function MapComponent({ onRouteCalculated }: MapComponentProps) {
       map.remove();
       mapRef.current = null;
     };
-  }, [selectedStadiumId]); // Recreate map only when stadium changes
+  }, [selectedStadiumId, currentStadium.latitude, currentStadium.longitude]); // Recreate map only when stadium changes
 
   // Update Markers, Circles and Heatmaps
   useEffect(() => {
@@ -93,16 +101,9 @@ export default function MapComponent({ onRouteCalculated }: MapComponentProps) {
       const emoji = getZoneEmoji(zone);
       const isStart = zone.id === routeStartZoneId;
       const isEnd = zone.id === routeEndZoneId;
-      const isSelected = isStart || isEnd;
-
       // Density styling
       const dColor = getDensityColor(zone.crowd_density);
       const pulseClass = zone.crowd_density > 0.8 ? 'animate-pulse' : '';
-      const ringClass = isStart 
-        ? 'ring-3 ring-blue-500 ring-offset-2 ring-offset-[#0B0F19]' 
-        : isEnd 
-        ? 'ring-3 ring-primary ring-offset-2 ring-offset-[#0B0F19]' 
-        : '';
 
       // Create Custom HTML Div Icon
       const customIcon = L.divIcon({
@@ -157,16 +158,17 @@ export default function MapComponent({ onRouteCalculated }: MapComponentProps) {
     });
 
     // Expose helpers globally so the HTML strings inside Leaflet popups can trigger React state
-    (window as any).setStartZone = (id: string) => {
+    const win = window as unknown as { setStartZone: (id: string) => void; setEndZone: (id: string) => void };
+    win.setStartZone = (id: string) => {
       setRouteStartZoneId(id);
       map.closePopup();
     };
-    (window as any).setEndZone = (id: string) => {
+    win.setEndZone = (id: string) => {
       setRouteEndZoneId(id);
       map.closePopup();
     };
 
-  }, [activeZones, routeStartZoneId, routeEndZoneId, selectedStadiumId]);
+  }, [activeZones, routeStartZoneId, routeEndZoneId, selectedStadiumId, setRouteStartZoneId, setRouteEndZoneId]);
 
   // Update Route Polyline
   useEffect(() => {

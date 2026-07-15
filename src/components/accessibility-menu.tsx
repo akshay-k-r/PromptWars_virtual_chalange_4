@@ -1,7 +1,7 @@
 'use client';
 
 import { useAppStore } from '../lib/store';
-import { Eye, Type, Accessibility, Check } from 'lucide-react';
+import { Eye, Type, Accessibility } from 'lucide-react';
 
 export default function AccessibilityMenu() {
   const { accessibility, toggleHighContrast, setFontSize, setAccessibleRoutesOnly } = useAppStore();

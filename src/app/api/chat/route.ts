@@ -1,5 +1,5 @@
 import { google } from '@ai-sdk/google';
-import { streamText, tool } from 'ai';
+import { streamText } from 'ai';
 import { z } from 'zod';
 import { MOCK_ZONES, MOCK_STADIUMS, getSimulatedRoute, getTransportOptions } from '../../../lib/mock-db';
 
@@ -163,9 +163,10 @@ You have access to tools that retrieve stadium crowd levels, routing directions,
     });
 
     return result.toTextStreamResponse();
-  } catch (error: any) {
-    console.error('API Error in chat handler:', error);
-    return new Response(JSON.stringify({ error: error?.message || 'Internal Server Error' }), {
+  } catch (error: unknown) {
+    const err = error as Error;
+    console.error('API Error in chat handler:', err);
+    return new Response(JSON.stringify({ error: err?.message || 'Internal Server Error' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     });

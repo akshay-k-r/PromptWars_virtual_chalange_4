@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { useAppStore } from '../../lib/store';
-import { MOCK_STADIUMS } from '../../lib/mock-db';
 import StadiumMap from '../../components/stadium-map';
 import { 
   Compass, 
@@ -10,9 +9,16 @@ import {
   AlertTriangle, 
   Activity, 
   ArrowRightLeft,
-  Navigation,
-  Accessibility
+  Navigation
 } from 'lucide-react';
+
+interface CalculatedRoute {
+  points: [number, number][];
+  estimatedTime: number;
+  pathDescription: string;
+  warnings: string[];
+  wheelchairPreferred: boolean;
+}
 
 export default function MapPage() {
   const {
@@ -27,9 +33,8 @@ export default function MapPage() {
     simulateRealTimeCrowd
   } = useAppStore();
 
-  const [routeInfo, setRouteInfo] = useState<any>(null);
+  const [routeInfo, setRouteInfo] = useState<CalculatedRoute | null>(null);
 
-  const currentStadium = MOCK_STADIUMS.find(s => s.id === selectedStadiumId) || MOCK_STADIUMS[0];
   const activeZones = stadiumZones.filter(z => z.stadium_id === selectedStadiumId);
 
   // Periodically trigger crowd density updates to simulate Supabase Realtime synchronization
@@ -41,8 +46,8 @@ export default function MapPage() {
     return () => clearInterval(timer);
   }, [simulateRealTimeCrowd]);
 
-  const handleRouteCalculated = (routeData: any) => {
-    setRouteInfo(routeData);
+  const handleRouteCalculated = (routeData: unknown) => {
+    setRouteInfo(routeData as CalculatedRoute);
   };
 
   const handleSwap = () => {
@@ -165,7 +170,7 @@ export default function MapPage() {
               <div className="p-4 bg-primary/10 border border-primary/20 rounded-xl flex items-center justify-between">
                 <div>
                   <span className="text-[9px] font-extrabold text-primary uppercase tracking-wider block">Estimated Walk Time</span>
-                  <span className="text-2xl font-black text-foreground">{routeInfo.timeMinutes} mins</span>
+                  <span className="text-2xl font-black text-foreground">{routeInfo.estimatedTime} mins</span>
                 </div>
                 <div className="p-2.5 bg-background/80 rounded-lg border border-border/60 flex items-center justify-center text-primary">
                   <Navigation className="h-6 w-6 animate-pulse" />
@@ -191,7 +196,7 @@ export default function MapPage() {
               <div className="space-y-1 bg-secondary/30 border border-border/40 p-3.5 rounded-xl">
                 <span className="text-[9px] font-extrabold text-muted-foreground uppercase tracking-widest block">AI-Suggested Path</span>
                 <p className="text-xs text-foreground leading-relaxed">
-                  {routeInfo.description}
+                  {routeInfo.pathDescription}
                 </p>
               </div>
 
