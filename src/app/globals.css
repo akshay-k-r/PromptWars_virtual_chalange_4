@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+:root {
+  --background: #080C14;
+  --foreground: #F3F4F6;
+  
+  --card: #111827;
+  --card-foreground: #F3F4F6;
+  
+  --popover: #111827;
+  --popover-foreground: #F3F4F6;
+  
+  --primary: #10B981;
+  --primary-foreground: #022c22;
+  
+  --secondary: #1F2937;
+  --secondary-foreground: #F3F4F6;
+  
+  --muted: #4B5563;
+  --muted-foreground: #9CA3AF;
+  
+  --accent: #059669;
+  --accent-foreground: #FFFFFF;
+  
+  --destructive: #EF4444;
+  --destructive-foreground: #FFFFFF;
+  
+  --border: #1F2937;
+  --input: #1F2937;
+  --ring: #10B981;
+  
+  --radius: 0.75rem;
+}
+
+/* High Contrast Accessibility Override */
+.high-contrast {
+  --background: #000000;
+  --foreground: #FFFFFF;
+  
+  --card: #000000;
+  --card-foreground: #FFFFFF;
+  
+  --popover: #000000;
+  --popover-foreground: #FFFFFF;
+  
+  --primary: #00FF87;
+  --primary-foreground: #000000;
+  
+  --secondary: #000000;
+  --secondary-foreground: #FFFFFF;
+  
+  --muted: #FFFFFF;
+  --muted-foreground: #FFFFFF;
+  
+  --accent: #00FF87;
+  --accent-foreground: #000000;
+  
+  --border: #FFFFFF;
+  --input: #FFFFFF;
+  --ring: #00FF87;
+}
+
+/* Large and Extra Large Font Settings */
+body.font-large {
+  font-size: 1.125rem; /* 18px base */
+}
+body.font-large h1 { font-size: 2.25rem; }
+body.font-large h2 { font-size: 1.875rem; }
+body.font-large h3 { font-size: 1.5rem; }
+body.font-large p, body.font-large span, body.font-large button, body.font-large li, body.font-large input, body.font-large textarea {
+  font-size: 1.125rem;
+}
+
+body.font-xlarge {
+  font-size: 1.25rem; /* 20px base */
+}
+body.font-xlarge h1 { font-size: 2.5rem; }
+body.font-xlarge h2 { font-size: 2.125rem; }
+body.font-xlarge h3 { font-size: 1.75rem; }
+body.font-xlarge p, body.font-xlarge span, body.font-xlarge button, body.font-xlarge li, body.font-xlarge input, body.font-xlarge textarea {
+  font-size: 1.25rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --border-radius-lg: var(--radius);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  transition: background-color 0.2s ease, color 0.2s ease;
+  overflow-x: hidden;
+}
+
+/* Custom Scrollbar for sleek premium look */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0B0F19;
+}
+::-webkit-scrollbar-thumb {
+  background: #1F2937;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #10B981;
+}
+
+/* Leaflet Map Custom Theme Overrides */
+.leaflet-container {
+  background: #0B0F19 !important;
+  font-family: inherit;
+  border-radius: var(--radius);
+}
+
+.leaflet-bar {
+  border: 1px solid var(--border) !important;
+  box-shadow: none !important;
+}
+
+.leaflet-bar a {
+  background-color: var(--card) !important;
+  color: var(--foreground) !important;
+  border-bottom: 1px solid var(--border) !important;
+  transition: all 0.2s ease;
+}
+
+.leaflet-bar a:hover {
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background-color: var(--card) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--primary) !important;
+  border-radius: var(--radius) !important;
+  padding: 4px !important;
+}
+
+.leaflet-popup-tip {
+  background-color: var(--primary) !important;
+}
+
+.leaflet-tooltip {
+  background-color: var(--card) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 4px !important;
+}
+
+/* Custom animations for AI elements */
+@keyframes pulse-emerald {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: .6;
+    transform: scale(1.05);
+  }
+}
+
+.animate-pulse-emerald {
+  animation: pulse-emerald 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Glassmorphism utility */
+.glass {
+  background: rgba(17, 24, 39, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.high-contrast .glass {
+  background: #000000;
+  border: 1px solid #FFFFFF;
+}
