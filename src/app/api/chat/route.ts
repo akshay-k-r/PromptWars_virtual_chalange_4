@@ -2,15 +2,37 @@ import { google } from '@ai-sdk/google';
 import { streamText } from 'ai';
 import { z } from 'zod';
 import { MOCK_ZONES, MOCK_STADIUMS, getSimulatedRoute, getTransportOptions } from '../../../lib/mock-db';
+import { buildOperationalContext, buildSystemPrompt, sanitizeUserInput } from '../../../lib/ai/guardrails';
+import { buildOperationalGuidance, formatOperationalReply } from '../../../lib/ai/operations';
+import { auth } from '../../../auth';
 
 // Force dynamic execution for API routes
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
   try {
-    const { messages, role = 'fan', language = 'en', stadiumId } = await req.json();
+    const { messages, role: requestedRole = 'fan', language = 'en', stadiumId } = await req.json();
+    const session = await auth();
+
+    // Secure operational role request by checking active NextAuth session
+    let role: 'fan' | 'staff' | 'volunteer' = 'fan';
+    if (requestedRole === 'staff' || requestedRole === 'volunteer') {
+      if (session?.user) {
+        role = requestedRole;
+      } else {
+        console.warn(`Blocked unauthenticated role escalation attempt to '${requestedRole}'`);
+      }
+    }
 
     const currentStadium = MOCK_STADIUMS.find(s => s.id === stadiumId) || MOCK_STADIUMS[0];
+    const sanitizedMessages = Array.isArray(messages)
+      ? messages.map((message: { role?: string; content?: string }) => ({
+          ...message,
+          content: typeof message.content === 'string'
+            ? sanitizeUserInput(message.content)
+            : message.content,
+        }))
+      : messages;
 
     // 1. Check if Gemini API key is configured
     const apiKey = process.env.GEMINI_API_KEY;
@@ -59,29 +81,20 @@ Ask me how to get to your section or check the sustainability hub for transit op
       });
     }
 
-    // 2. Setup Role-aware system prompts
-    let systemPrompt = '';
-    if (role === 'staff' || role === 'volunteer') {
-      systemPrompt = `You are PitchAI Command, an operations coordinator and command companion for staff and volunteers at the FIFA World Cup 2026 inside ${currentStadium.name}.
-You communicate professionally, directly, and prioritize safety, crowd control, and coordination.
-Current Stadium: ${currentStadium.name} in ${currentStadium.city}.
-Current user role: ${role.toUpperCase()}.
-Always respond in ${language === 'es' ? 'Spanish' : language === 'fr' ? 'French' : language === 'ar' ? 'Arabic' : language === 'pt' ? 'Portuguese' : 'English'}.
-You have access to tools that check live crowd density levels and compute routes between gates/sections. Use them whenever users ask about congested zones, gates, section guides, or alert statuses.`;
-    } else {
-      systemPrompt = `You are PitchAI, an enthusiastic, energetic, and highly knowledgeable soccer companion for fans at the FIFA World Cup 2026 inside ${currentStadium.name}.
-Current Stadium: ${currentStadium.name} in ${currentStadium.city}.
-Current user role: FAN.
-Always respond in ${language === 'es' ? 'Spanish' : language === 'fr' ? 'French' : language === 'ar' ? 'Arabic' : language === 'pt' ? 'Portuguese' : 'English'}.
-Use football metaphors, speak with excitement, and be extremely helpful.
-You have access to tools that retrieve stadium crowd levels, routing directions, and transport carbon estimates. Integrate this information into your suggestions. Keep replies concise and formatting clear for mobile device screens. Use lists and emojis.`;
-    }
+    const systemPrompt = `${buildSystemPrompt(role, language, currentStadium)}\n\nOperational context:\n${buildOperationalContext(currentStadium, MOCK_ZONES)}`;
+    const operationalGuidance = buildOperationalGuidance(
+      typeof sanitizedMessages.at(-1)?.content === 'string' ? sanitizedMessages.at(-1).content : '',
+      role,
+      currentStadium,
+      MOCK_ZONES,
+    );
+    const operationalInstruction = formatOperationalReply(operationalGuidance);
 
     // 3. Invoke streamText using Gemini API
     const result = streamText({
       model: google('gemini-1.5-flash'),
-      messages,
-      system: systemPrompt,
+      messages: sanitizedMessages,
+      system: `${systemPrompt}\n\nOperational instruction:\n${operationalInstruction}`,
       tools: {
         getCrowdLevels: {
           description: 'Get simulated live crowd density levels and gate/section status for the active stadium.',

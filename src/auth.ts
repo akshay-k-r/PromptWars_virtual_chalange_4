@@ -2,11 +2,14 @@ import NextAuth from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
 import Google from 'next-auth/providers/google';
 
+const demoStaffUsername = process.env.DEMO_STAFF_USERNAME?.trim();
+const demoStaffPassword = process.env.DEMO_STAFF_PASSWORD?.trim();
+
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
     Google({
-      clientId: process.env.GOOGLE_CLIENT_ID || 'dummy-google-client-id',
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET || 'dummy-google-client-secret',
+      clientId: process.env.GOOGLE_CLIENT_ID ?? '',
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
     }),
     Credentials({
       name: 'Credentials',
@@ -15,10 +18,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         password: { label: 'Password', type: 'password' }
       },
       async authorize(credentials) {
-        // Prototype operational staff login details
         if (
-          credentials?.username === 'staff_ops' &&
-          credentials?.password === 'pitch_control_2026'
+          demoStaffUsername &&
+          demoStaffPassword &&
+          credentials?.username === demoStaffUsername &&
+          credentials?.password === demoStaffPassword
         ) {
           return {
             id: 'staff-user-id-1',

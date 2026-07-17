@@ -53,6 +53,7 @@ export default function AccessibilityMenu() {
             <button
               key={size.value}
               onClick={() => setFontSize(size.value)}
+              aria-label={size.value === 'normal' ? 'Normal text size' : size.value === 'large' ? 'Large text size' : 'Extra large text size'}
               className={`px-3 py-1 text-xs font-bold transition-all duration-150 ${
                 accessibility.fontSize === size.value
                   ? 'bg-primary text-primary-foreground'

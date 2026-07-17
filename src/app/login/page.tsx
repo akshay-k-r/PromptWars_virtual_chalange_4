@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useAppStore } from '../../lib/store';
-import { Shield, Key, AlertCircle } from 'lucide-react';
+import { Shield, AlertCircle, KeyRound } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -79,10 +79,11 @@ export default function LoginPage() {
         {/* Credentials Form */}
         <form onSubmit={handleCredentialsLogin} className="space-y-4">
           <div className="space-y-1">
-            <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">
+            <label htmlFor="username-input" className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">
               Operator Username
             </label>
             <input
+              id="username-input"
               type="text"
               required
               value={username}
@@ -93,10 +94,11 @@ export default function LoginPage() {
           </div>
 
           <div className="space-y-1">
-            <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">
+            <label htmlFor="password-input" className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">
               Secret Passcode
             </label>
             <input
+              id="password-input"
               type="password"
               required
               value={password}
@@ -140,16 +142,12 @@ export default function LoginPage() {
           <span>Sign In with Google SSO</span>
         </button>
 
-        {/* Help box for grading/credentials */}
+        {/* Help box for local setup */}
         <div className="p-3 bg-amber-500/5 border border-amber-500/10 rounded-xl space-y-1 text-[11px] text-muted-foreground">
           <span className="font-bold text-amber-400 flex items-center gap-1.5 uppercase tracking-wide">
-            <Key className="h-3.5 w-3.5" /> Evaluator Notice
+            <KeyRound className="h-3.5 w-3.5" /> Local Demo Setup
           </span>
-          <p>Use the following credentials to authenticate instantly:</p>
-          <div className="grid grid-cols-2 gap-1 font-mono pt-1 text-foreground">
-            <span>Username: <strong className="text-primary">staff_ops</strong></span>
-            <span>Password: <strong className="text-primary">pitch_control_2026</strong></span>
-          </div>
+          <p>Set <span className="font-mono text-foreground">DEMO_STAFF_USERNAME</span> and <span className="font-mono text-foreground">DEMO_STAFF_PASSWORD</span> in your environment to enable staff sign-in locally.</p>
         </div>
 
       </div>

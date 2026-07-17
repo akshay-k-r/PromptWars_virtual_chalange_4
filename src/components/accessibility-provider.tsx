@@ -4,13 +4,18 @@ import { useEffect } from 'react';
 import { useAppStore } from '../lib/store';
 
 export default function AccessibilityProvider({ children }: { children: React.ReactNode }) {
-  const { accessibility, fetchZonesFromSupabase, subscribeToRealTimeZones } = useAppStore();
+  const { accessibility, fetchZonesFromSupabase, subscribeToRealTimeZones, language } = useAppStore();
 
   useEffect(() => {
     fetchZonesFromSupabase();
     const unsubscribe = subscribeToRealTimeZones();
     return () => unsubscribe();
   }, [fetchZonesFromSupabase, subscribeToRealTimeZones]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    document.documentElement.lang = language;
+  }, [language]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
